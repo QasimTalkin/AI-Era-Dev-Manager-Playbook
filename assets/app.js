@@ -1455,7 +1455,13 @@ ${state.redZone}`;
     if (!backdrop || !tabsEl || !bodyEl) return;
 
     backdrop.hidden = !state.drawerOpen;
+    document.body.classList.toggle("drawer-open", state.drawerOpen);
+    if (lenis) {
+      if (state.drawerOpen) lenis.stop();
+      else lenis.start();
+    }
     if (!state.drawerOpen) return;
+    bodyEl.scrollTop = 0;
 
     const tabs = [
       { id: "slides", label: "26-Slide Deck" },

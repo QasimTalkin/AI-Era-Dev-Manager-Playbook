@@ -1009,6 +1009,10 @@ input[type="range"] {
 }
 
 /* Slide-Over Reference Drawer (Opt-In Full Chapters, Slides, Templates) */
+body.drawer-open {
+  overflow: hidden;
+}
+
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -1016,6 +1020,7 @@ input[type="range"] {
   background-color: rgba(10, 12, 16, 0.52);
   display: flex;
   justify-content: flex-end;
+  overscroll-behavior: contain;
 }
 
 .drawer-backdrop[hidden] {
@@ -1054,6 +1059,8 @@ input[type="range"] {
 .drawer-body {
   padding: 1.75rem 2rem 4rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
 }
 
