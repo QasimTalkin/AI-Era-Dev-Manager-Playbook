@@ -1,58 +1,75 @@
 # Module 2: How engineering work and time shift
 
-Before coding agents existed, most software engineers spent roughly a third of their week writing new code. The rest went to clarifying requirements, reading unfamiliar modules, waiting on code reviews, debugging staging failures, fixing flaky CI, and answering questions in Slack.
+Ask an executive whether coding agents boost productivity and they usually point to faster pull requests. Ask an on-call engineer three months later and you hear a more complicated story: twice as many PRs merged, longer review queues, subtle regressions in unfamiliar code, and features customers barely use.
 
-Cut the coding slice in half with Codex, Claude Code, or Antigravity, and total delivery speed rises by far less than leadership expects. Amdahl's law applies to teams just like it applies to distributed systems: speeding up one stage shifts the bottleneck immediately to the stages sitting next to it.
+Shipping faster, building more code, and delivering business value are three completely different things. More code is an ongoing maintenance liability unless it solves a verified user or operational problem.
 
-## How each SDLC stage changes
+## Why coding stopped being the bottleneck
 
-| SDLC stage | What changes when agents draft code | New bottleneck for managers to watch |
+Before coding agents existed, engineers spent roughly a third of their week typing new code. The other two-thirds went to clarifying ambiguous requirements, reading existing systems, waiting on reviews, debugging staging environments, fixing flaky CI, and operating services in production.
+
+```mermaid
+flowchart LR
+    Plan["1. Plan & scope"] --> Design["2. Design interfaces"]
+    Design --> Code["3. Draft code<br/>(2x to 5x faster)"]
+    Code --> Review["4. Review & validate<br/>(NEW BOTTLENECK)"]
+    Review --> Deploy["5. Deploy & observe"]
+    Deploy --> Maint["6. Maintain & prune"]
+```
+
+Speeding up step 3 exposes Amdahl's law across the software development lifecycle. When implementation drops from three days to four hours, the choke point jumps immediately to scoping (did we frame the right problem?) and review/validation (can humans verify what just landed?).
+
+Spreadsheets did something similar to finance forty years ago. VisiCalc and Excel eliminated manual column arithmetic. They did not eliminate financial analysts; they raised expectations from adding numbers accurately to modeling scenarios, auditing assumptions, and advising leadership on decisions. Coding agents shift software teams the same way: less time wrestling syntax, far higher demand on systems judgment, architecture, measurement, and customer focus.
+
+## AI amplifies human intent and existing patterns
+
+Coding agents act as pattern amplifiers on whatever sits inside your repository.
+
+Drop an agent into a well-modularized codebase with one canonical error-handling pattern, strict types, and fast integration tests, and the agent produces clean, consistent modules fast. Drop the exact same agent into a tangled codebase with three competing HTTP clients, weak tests, and half-finished migrations, and it multiplies technical debt at machine speed.
+
+Treating AI as a first-class way of building means shifting engineering energy from typing lines by hand toward setting crisp architectural patterns, sharpening specs, directing agents intentionally, and verifying outcomes. Agents can assist with trade-off research and options analysis, while humans still own every architectural and product decision.
+
+## Stage-by-stage SDLC impact
+
+| SDLC stage | What shifts with coding agents | Management trap to avoid |
 | --- | --- | --- |
-| Discovery and scoping | Wrong assumptions turn into pull requests in hours instead of weeks | Engineers building polished implementations of fuzzy tickets |
-| Design and architecture | Written boundaries and interfaces directly govern agent quality | Skipping short design notes because "we can just prompt and see" |
-| Implementation | Routine CRUD, glue code, refactors, and scripts finish much faster | Parallel work spawning too many open branches per developer |
-| Code review | Diff volume climbs and formatting looks clean even when logic is subtly wrong | Senior engineers spending half their week reviewing agent-heavy PRs |
-| Testing and QA | Agents draft unit tests rapidly but often mock away the real failure mode | High coverage numbers paired with weak integration assertions |
-| Operations and maintenance | More lines enter the repo every sprint | On-call engineers debugging code nobody fully understands |
+| Planning and discovery | Fuzzy assumptions turn into 600-line PRs before anyone questions them | Mistaking rapid feature volume for customer progress |
+| System design | Explicit module interfaces govern whether parallel agent branches collide | Skipping short design one-pagers because prompting feels instant |
+| Implementation | Boilerplate, migrations, glue code, and test scaffolding compress sharply | Engineers spinning up four concurrent branches and thrashing context |
+| Code review | Diff volume doubles while formatting looks deceptively tidy | Senior engineers burning 25 hours a week as human linters |
+| Testing and QA | Unit test count rises fast, sometimes mocking away the real defect | Celebrating 95% line coverage with weak integration checks |
+| Deploy, observe, maintain | Total lines under on-call ownership grow every sprint | Merging code nobody on the pager rotation can explain at 3:00 AM |
 
-Implementation used to act as a natural speed bump. While an engineer spent two days typing a feature, they noticed contradictory requirements, spotted an existing helper in another package, and talked through edge cases at standup. Agents remove that pause. Unless your team moves design thinking earlier in the workflow, you ship mistakes faster.
+## Breaking team toil into pipelines
 
-## Failure modes that appear in the first 90 days
+Most disappointing internal AI rollouts chase flashy one-shot demos ("watch an agent build an entire microservice from one Slack message") instead of removing everyday engineering toil. Shiny demos break on real production edge cases. Pipelines hold up.
 
-Teams rarely notice the bottleneck shift right away because activity metrics shoot up. Within two or three months, the hidden friction shows up in production and review queues.
+A useful workflow pipeline decomposes recurring toil into small stages with explicit inputs, deterministic checks, and clear human vs agent ownership:
 
-Pull request queues usually back up first. When every developer opens twice as many PRs, reviewers drown. Median time to first review slips from four hours to two days. Developers get tired of waiting, start a third and fourth branch while the first two sit idle, and spend Friday untangling merge conflicts and stale context.
+```mermaid
+flowchart LR
+    In["Trigger & raw input<br/>(Sentry alert + stack trace)"] --> S1["Stage 1: Agent gathers context<br/>(recent commits + runbook + logs)"]
+    S1 --> Gate1{"Validation gate<br/>Valid commit & file links?"}
+    Gate1 -->|Pass| S2["Stage 2: Agent drafts repro test<br/>in isolated branch"]
+    Gate1 -->|Fail| Fallback["Flag raw alert for on-call human"]
+    S2 --> Gate2{"CI test gate<br/>Repro fails on main?"}
+    Gate2 -->|Pass| Human["Stage 3: Engineer reviews<br/>root cause & approves fix"]
+```
 
-Codebase bloat follows soon after. Agents prefer adding clean new code in the current folder over hunting down and extending a shared utility in another package. Left unchecked, a team ends up with three date parsers, two slightly incompatible feature-flag clients, and dead paths nobody dares delete.
+Start by replacing one tedious step inside an existing workflow (for example, assembling deploy diffs and runbook links when an on-call alert fires, syncing API docs after a schema change, or pre-checking PRs against migration rules) while keeping validation gates deterministic and final sign-off human.
 
-Ownership also thins out under high PR velocity. During a Friday afternoon incident, the engineer whose name sits on the commit cannot explain why a background worker drops retries after the second attempt because an agent generated the handler and the author only checked that tests passed. Whoever merges the PR still owns the pager at 3:00 AM.
+## Rebalancing team flow and WIP
 
-## Redirecting the saved hours
+If coding agents save five to eight hours per engineer each week, claim those hours deliberately before they vanish into bloated review queues:
 
-If coding agents save an engineer five to eight hours a week, those hours evaporate into bigger PR queues and extra meetings unless you claim them for specific work.
+- Cap work in progress at two open PRs per developer. When an engineer hits two PRs waiting in review, their next move is reviewing a teammate's diff, tightening a flaky test, or refining an upcoming spec.
+- Put two predictable 30-minute review windows on the team calendar (for example, 10:30 AM and 3:30 PM) so PRs stop sitting idle for two days without shredding deep focus blocks.
+- Keep pull requests under roughly 300 changed lines of logic, and split mechanical refactors from behavior changes every single time.
+- Budget sprint time for code deletion. Removing dead flags, obsolete endpoints, and duplicate helpers reduces codebase entropy so future agent sessions stay accurate.
 
-Sharper problem framing deserves the biggest share. Spend 30 minutes with product and design before coding starts to write down acceptance criteria, failure states, and out-of-scope items. An agent fed clear acceptance criteria produces far cleaner diffs than an agent fed a two-line Jira ticket.
+## Field exercise: audit 15 PRs and sketch one toil pipeline
 
-Review quality and PR discipline need the next slice. Large 1,200-line AI-generated PRs get rubber-stamped with "LGTM" because no reviewer has the patience to read 25 files carefully. Enforce strict PR size norms and split mechanical refactors from behavior changes.
+Run a two-part 45-minute working session with your tech lead or full squad:
 
-Spend whatever time remains on deletion and repo hygiene. Deleting unused endpoints, simplifying brittle test fixtures, and documenting module invariants makes every future agent run more reliable.
-
-## Rebalancing team flow
-
-Start with work-in-progress limits. Cap each engineer at two active PRs in review before pulling a new ticket. When a developer's queue hits the cap, their next job is reviewing a teammate's PR, unblocking CI, or pairing on a spec.
-
-Schedule dedicated review windows so senior engineers stop losing their entire afternoon to random Slack pings. Two 30-minute review blocks per day (for example, 10:30 AM and 3:30 PM) keep median review wait time under four hours without shredding deep focus time.
-
-Track cycle time from PR open to merge alongside post-merge revert rate. If PR throughput climbs while review wait time or rollback rate climbs with it, your team has a verification bottleneck, and adding more agent seats will make delivery worse until you clear the queue.
-
-## Field exercise: audit your last 15 pull requests
-
-Pull the last 15 merged PRs from your team's main repository and drop five numbers into a simple spreadsheet for each one:
-
-1. Lines added and deleted (excluding lockfiles and generated snapshots).
-2. Hours from first commit to PR opened.
-3. Hours from PR opened to first substantive review comment.
-4. Hours from PR opened to merge.
-5. Whether a follow-up fix PR or rollback landed within seven days.
-
-Share the sheet in your next retrospective. Ask the team one plain question: where did work sit waiting, and which single bottleneck would save the most time if we cut it in half next sprint?
+1. Flow check: pull your last 15 merged PRs and record changed lines, hours from open to first review, hours from open to merge, and whether a hotfix or revert followed within seven days. Identify the single slowest queue.
+2. Pipeline sketch: pick one recurring weekly chore your team hates (bug triage, on-call handoffs, VIP escalation summaries, or doc updates). Draw its 4 to 5 stages on a whiteboard, mark inputs, outputs, and current human owners, and circle one single stage to automate with an agent and a validation gate next sprint.
