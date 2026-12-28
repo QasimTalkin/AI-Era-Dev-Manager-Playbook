@@ -1,0 +1,76 @@
+name: Drip Release Queued Commits
+
+on:
+  schedule:
+    # 4 commits per day spaced 3 hours apart (9:15 AM, 12:15 PM, 3:15 PM, 6:15 PM EST)
+    - cron: "15 14,17,20,23 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of queued commits to fast-forward onto main"
+        required: false
+        default: "1"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drip-release-main
+  cancel-in-progress: false
+
+jobs:
+  advance-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fast-forward main from release-queue
+        env:
+          INPUT_COUNT: ${{ inputs.count || '1' }}
+        run: |
+          set -euo pipefail
+
+          if ! [[ "$INPUT_COUNT" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid count '$INPUT_COUNT'; expected a positive integer."
+            exit 1
+          fi
+
+          if ! git ls-remote --exit-code --heads origin release-queue >/dev/null 2>&1; then
+            echo "No release-queue branch on origin. All queued commits are published."
+            exit 0
+          fi
+
+          git fetch origin main release-queue
+
+          if ! git merge-base --is-ancestor origin/main origin/release-queue; then
+            echo "Error: origin/main is not an ancestor of origin/release-queue. Refusing non-fast-forward update."
+            exit 1
+          fi
+
+          NEXT_SHA=$(git rev-list --reverse origin/main..origin/release-queue | sed -n "${INPUT_COUNT}p")
+          if [ -z "$NEXT_SHA" ]; then
+            NEXT_SHA=$(git rev-list --reverse origin/main..origin/release-queue | tail -n 1)
+          fi
+
+          if [ -z "$NEXT_SHA" ]; then
+            echo "origin/main already matches origin/release-queue. Cleaning up queue branch..."
+            git push origin --delete release-queue
+            exit 0
+          fi
+
+          COMMIT_MSG=$(git log -n 1 --format='%h %s' "$NEXT_SHA")
+          echo "Fast-forwarding origin/main to: $COMMIT_MSG"
+          git push origin "${NEXT_SHA}:refs/heads/main"
+
+          REMAINING=$(git rev-list --count "${NEXT_SHA}..origin/release-queue")
+          echo "Commits remaining in release-queue: ${REMAINING}"
+
+          if [ "$REMAINING" -eq 0 ]; then
+            echo "Queue drained cleanly. Deleting origin/release-queue..."
+            git push origin --delete release-queue
+          fi
