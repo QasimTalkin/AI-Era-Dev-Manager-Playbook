@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI for Engineering Managers | Interactive SDLC Journey</title>
+  <meta name="description" content="An interactive scrollytelling journey for engineering managers building high-trust software teams alongside Codex, Claude Code, and Antigravity.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23e96d51'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a href="#journey-root" class="skip-link">Skip to journey</a>
+
+  <header class="topbar">
+    <button type="button" class="brand-btn pressable" data-scroll-to="#hero">
+      <span class="brand-mark">EM</span>
+      <span class="brand-name">AI Engineering Manager</span>
+    </button>
+
+    <nav class="chapter-rail" id="chapter-rail" aria-label="Journey milestones"></nav>
+
+    <div class="top-actions">
+      <button type="button" id="charter-jump-btn" class="charter-btn pressable" data-scroll-to="#chapter-charter">
+        <span>My Charter</span>
+        <span id="charter-score">0/8</span>
+      </button>
+      <button type="button" id="open-library-btn" class="ghost-btn pressable">Library</button>
+      <button type="button" id="theme-toggle" class="ghost-btn pressable">Dark</button>
+    </div>
+
+    <div class="scroll-progress-line" aria-hidden="true"></div>
+  </header>
+
+  <!-- Continuous SVG Path Trail drawn dynamically via stroke-dashoffset -->
+  <aside class="journey-trail-rail" aria-hidden="true">
+    <svg viewBox="0 0 20 800" preserveAspectRatio="none">
+      <path class="trail-bg-path" d="M 10 0 L 10 800" />
+      <path id="trail-active-path" class="trail-active-path" d="M 10 0 L 10 800" />
+    </svg>
+  </aside>
+
+  <main id="journey-root"></main>
+
+  <!-- Opt-in Slide-Over Drawer for Deep-Dive Chapters, 26-Slide Deck, Master Manual & Raw Templates -->
+  <div id="drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Reference library" hidden>
+    <div class="drawer-sheet">
+      <div class="drawer-head">
+        <div id="drawer-tabs" class="segmented-row"></div>
+        <button type="button" id="close-drawer-btn" class="ghost-btn pressable">Close (Esc)</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <script src="assets/course-data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer onload="window.hydratePlaybookMermaid && window.hydratePlaybookMermaid()"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
